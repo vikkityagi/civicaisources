@@ -40,10 +40,34 @@ ISSUE_TIPS = {
 def hybrid_decision(predicted_category: str, text: str, user_id: str):
 
     text_lower = text.lower().strip()
-    intent = detect_intent(text)
+    intent, _ = detect_intent(text)
     entities = extract_entities(text)
     memory = get_user_memory(user_id)
-    
+
+    # =====================================================
+    # 🔥 GLOBAL INTENT HANDLING (ALWAYS FIRST)
+    # =====================================================
+    # These should trigger regardless of current stage
+
+    # SELF intro
+    if intent == "SELF":
+        memory.clear()
+        return {
+            "message": "Main Civic Support AI hoon 🤖. Main bijli, pani, road complaint me help karta hoon."
+        }
+
+    # MADE intent
+    if intent == "MADE":
+        memory.clear()
+        return {
+            "message": "Mujhe NIC ke ek contractual employee ne banaya hai jinka naam Vikki Tyagi hai 🙂"
+        }
+
+    if intent == "OUT_OF_SCOPE" and not memory.get("stage"):
+        return {
+            "message": "Mujhe sirf bijli, pani ya road complaint me help karne ke liye banaya gaya hai 🙂"
+        }
+
     # =====================================================
     # 🌍 STAGE 0: LANGUAGE SELECTION (FIRST STEP)
     # =====================================================
@@ -71,36 +95,6 @@ def hybrid_decision(predicted_category: str, text: str, user_id: str):
         return {
             "message": "Please choose language:\nHindi / English"
         }
-
-    
-    # =====================================================
-# 🔥 GLOBAL INTENT HANDLING (ALWAYS FIRST)
-# =====================================================
-
-    intent, new_issue = detect_intent(text)
-
-    # SELF intro
-    if intent == "SELF":
-        memory.clear()
-        return {
-            "message": "Main Civic Support AI hoon 🤖. Main bijli, pani, road complaint me help karta hoon."
-        }
-
-    # MADE intent
-    if intent == "MADE":
-        memory.clear()
-        return {
-            "message": "Mujhe NIC ke ek contractual employee ne banaya hai jinka naam Vikki Tyagi hai 🙂"
-        }
-        
-    if intent == "OUT_OF_SCOPE" and not memory.get("stage"):
-            return {
-                "message": "Mujhe sirf bijli, pani ya road complaint me help karne ke liye banaya gaya hai 🙂"
-            }
-            
-    
-
-
 
     # =====================================================
     # ⚡ NEW ISSUE DETECTION (ONLY IF NO ISSUE YET)
@@ -152,7 +146,7 @@ def hybrid_decision(predicted_category: str, text: str, user_id: str):
             update_user_memory(user_id, "stage", "ASK_STATE")
 
             return {
-                "message": "Apna state ya city batao 😊 (UP / Delhi / Bihar)"
+                "message": "Apna state ya city batao 😊 (UP / Bihar)"
             }
 
         # ✅ SECOND → topic change
@@ -200,8 +194,9 @@ def hybrid_decision(predicted_category: str, text: str, user_id: str):
                     "message": (
                         f"{issue.upper()} PROBLEM – {state}\n\n"
                         f"Problem time: {time}\n\n"
-                        f"📞 Helpline: {dept['phone']}\n"
+                        f"📞 Helpline: {dept['contact']}\n"
                         f"⏰ Timing: {dept['timing']}\n"
+                        f"📞 Info: {dept['info']}\n"
                         f"🌐 Portal: {dept['portal']}\n\n"
                         f"Helpful Steps:\n{tips_text}\n\n"
                         "Kya aapko koi aur problem bhi hai? (haan / nahi)"

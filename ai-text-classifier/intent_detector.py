@@ -11,6 +11,11 @@ def detect_intent(text: str):
         "banaya kisne",
         "who created you",
         "who made you",
+        "who make you",
+        "who is your creator",
+        "who is your maker",
+        "who is your developer"
+        
     ]):
         return "MADE", None
 
@@ -18,7 +23,7 @@ def detect_intent(text: str):
     # 🤖 SELF / INTRO
     # ----------------------------
     if any(w in text_lower for w in [
-        "tum kaun", "aap kaun", "who are you", "introduce yourself", "apne baare mein batao"
+        "tum kaun", "aap kaun", "who are you", "introduce yourself", "apne baare mein batao","tell something about yourself","tell me about yourself",
     ]):
         return "SELF", None
 
